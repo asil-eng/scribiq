@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Dark theme is switched by a "dark" class (the notebook and library each
+   put it on their own root element). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body {
+  overscroll-behavior: none;
+}
