@@ -14,15 +14,28 @@ export const metadata: Metadata = {
   applicationName: "Scribiq",
   icons: {
     icon: [
-      { url: "/scribiq-favicon.png", type: "image/png" },
-      { url: "/scribiq-icon.png", type: "image/png" },
+      { url: "/scribiq-favicon.png", type: "image/png", sizes: "32x32" },
+      { url: "/scribiq-icon.png", type: "image/png", sizes: "512x512" },
     ],
     apple: "/scribiq-apple-icon.png",
   },
-  openGraph: { title: "Scribiq", description, siteName: "Scribiq", images: ["/scribiq-icon.png"], type: "website" },
+  openGraph: {
+    title: "Scribiq",
+    description,
+    siteName: "Scribiq",
+    images: [{ url: "/scribiq-og.jpg", width: 1200, height: 630, alt: "Scribiq" }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: "Scribiq", description, images: ["/scribiq-og.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#0b1020" };
+// Matches the app's header bar in light and dark mode.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#18181b" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

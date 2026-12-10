@@ -5,8 +5,18 @@
 //    - one copy serves every notebook (the notebook id is in the ?query)
 //  - Next.js build files (/_next/static, never change): cache first
 //  - everything else from this site: cached copy, refreshed in background
-const CACHE = "scribiq-v1";
-const SHELL = ["/", "/notebook", "/pdf.worker.min.mjs", "/manifest.webmanifest", "/scribiq-icon-192.png"];
+const CACHE = "scribiq-v2";
+const SHELL = [
+  "/",
+  "/notebook",
+  "/pdf.worker.min.mjs",
+  "/manifest.webmanifest",
+  "/scribiq-icon-192.png",
+  "/scribiq-mark.png",
+  "/scribiq-mark-dark.png",
+  "/scribiq-logo.png",
+  "/scribiq-logo-dark.png",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

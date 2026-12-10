@@ -144,8 +144,8 @@ export function ScribiqLibrary() {
     <div className={`${dark ? "dark" : ""} min-h-screen`}>
       <div className="min-h-screen bg-neutral-100 text-neutral-900 dark:bg-[#0c0c0e] dark:text-neutral-100">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur dark:border-neutral-800 dark:bg-[#18181b]/90">
-          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon, must work offline */}
-          <img src="/scribiq-icon-192.png" alt="" className="h-8 w-8 rounded-lg" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo, must work offline */}
+          <img src={dark ? "/scribiq-mark-dark.png" : "/scribiq-mark.png"} alt="" className="h-8 w-auto" />
           <span className="text-lg font-semibold tracking-tight">Scribiq</span>
           <div className="ml-4 flex max-w-sm flex-1 items-center gap-2 rounded-lg bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800">
             <Search size={16} className="text-neutral-400" />
@@ -238,9 +238,13 @@ export function ScribiqLibrary() {
           </div>
 
           {entries && entries.length === 0 && (
-            <p className="mt-10 text-center text-sm text-neutral-500">
-              No notebooks yet. Make your first one - there&apos;s no limit on how many.
-            </p>
+            <div className="mt-10 flex flex-col items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static logo, must work offline */}
+              <img src={dark ? "/scribiq-logo-dark.png" : "/scribiq-logo.png"} alt="Scribiq" className="h-40 w-auto" />
+              <p className="text-center text-sm text-neutral-500">
+                No notebooks yet. Make your first one - there&apos;s no limit on how many.
+              </p>
+            </div>
           )}
 
           <footer className="mt-14 space-y-1 text-center text-xs text-neutral-500">
