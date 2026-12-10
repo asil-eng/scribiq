@@ -25,3 +25,7 @@ Built with Next.js 16, React 19, Tailwind CSS 4, perfect-freehand, pdf.js and pd
 `public/pdf.worker.min.mjs` is a copy of
 `node_modules/pdfjs-dist/build/pdf.worker.min.mjs` and must be re-copied
 whenever `pdfjs-dist` is upgraded.
+
+## License
+
+[MIT](LICENSE)
