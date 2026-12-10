@@ -5,7 +5,7 @@ import type { Notebook } from "@/lib/notes/model";
 // because they're far bigger than the handwriting itself.
 
 const DB_NAME = "scribiq";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -18,6 +18,8 @@ function openDb(): Promise<IDBDatabase> {
       // Scribiq's list of notebooks (title, dates) - the notebooks themselves
       // live in "notebooks" under the key "nb-<id>".
       if (!db.objectStoreNames.contains("library")) db.createObjectStore("library");
+      // Small app settings, e.g. the folder PDFs were last exported to.
+      if (!db.objectStoreNames.contains("settings")) db.createObjectStore("settings");
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -67,6 +69,16 @@ export function deleteKey(store: "notebooks" | "pdfs" | "images" | "library", ke
 }
 
 // ---------- Scribiq notebook library ----------
+
+// The folder handle chosen for PDF exports (File System Access API).
+// Handles can be stored in IndexedDB, so the folder is remembered.
+export function loadSetting<T>(key: string): Promise<T | undefined> {
+  return run<T | undefined>("settings", "readonly", (s) => s.get(key));
+}
+
+export function saveSetting(key: string, value: unknown): Promise<unknown> {
+  return run("settings", "readwrite", (s) => s.put(value, key));
+}
 
 export interface LibraryEntry {
   id: string;

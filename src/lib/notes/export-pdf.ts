@@ -24,7 +24,9 @@ function hexToRgb(hex: string) {
 export async function exportNotebookPdf(
   notebook: Notebook,
   getPdfBytes: (docId: string) => Promise<Uint8Array | undefined>,
-  getImage: (blobId: string) => Promise<{ bytes: Uint8Array; mime: string } | undefined> = async () => undefined
+  getImage: (blobId: string) => Promise<{ bytes: Uint8Array; mime: string } | undefined> = async () => undefined,
+  // 0-based indexes of the pages to export, in order. Leave out for all.
+  pageIndexes?: number[]
 ): Promise<Uint8Array> {
   const { PDFDocument, rgb, degrees, LineCapStyle } = await import("pdf-lib");
   const out = await PDFDocument.create();
@@ -35,7 +37,11 @@ export async function exportNotebookPdf(
     return rgb(c.r, c.g, c.b);
   };
 
-  for (const page of notebook.pages) {
+  const chosen = pageIndexes
+    ? pageIndexes.filter((i) => i >= 0 && i < notebook.pages.length).map((i) => notebook.pages[i])
+    : notebook.pages;
+
+  for (const page of chosen) {
     const { width: w, height: h } = page;
     const pdfPage = out.addPage([w, h]);
 

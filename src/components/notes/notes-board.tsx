@@ -68,6 +68,7 @@ import {
   type StoredImage,
 } from "@/lib/notes/storage";
 import { exportNotebookPdf } from "@/lib/notes/export-pdf";
+import { ExportDialog, ensureFolderAccess, type ExportChoice } from "@/components/notes/export-dialog";
 import { ColorPicker } from "@/components/notes/color-picker";
 import { PerfMeter, pinchStats } from "@/components/notes/perf-meter";
 import {
@@ -273,6 +274,7 @@ export function NotesBoard({
     });
   const [colorPrefs, setColorPrefsState] = useState<ColorPrefs>(DEFAULT_COLOR_PREFS);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   useEffect(() => {
     try {
       const saved = localStorage.getItem(COLOR_PREFS_KEY);
@@ -1667,27 +1669,51 @@ export function NotesBoard({
     }
   }
 
-  async function downloadPdf() {
+  async function downloadPdf(choice: ExportChoice) {
     const nb = nbRef.current;
     if (!nb) return;
+    const { folder, fileName } = choice;
+    // Ask for folder access first, while we still have the user's click.
+    if (folder && !(await ensureFolderAccess(folder))) {
+      window.alert(`Scribiq wasn't allowed to save into "${folder.name}". Choose the folder again or use Downloads.`);
+      return;
+    }
+    if (folder) {
+      const exists = await folder.getFileHandle(fileName).then(
+        () => true,
+        () => false
+      );
+      if (exists && !window.confirm(`"${fileName}" already exists in "${folder.name}". Replace it?`)) return;
+    }
+    setExportOpen(false);
     setBusy("Making PDF...");
     try {
       const bytes = await exportNotebookPdf(
         nb,
         async (id) => pdfBytesRef.current.get(id) ?? (await loadPdfBytes(id)),
-        (blobId) => loadImageBlob(blobId)
+        (blobId) => loadImageBlob(blobId),
+        choice.pageIndexes
       );
       const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
+      if (folder) {
+        const file = await folder.getFileHandle(fileName, { create: true });
+        const w = await file.createWritable();
+        await w.write(blob);
+        await w.close();
+        setBusy(`Saved to ${folder.name}/${fileName}`);
+        setTimeout(() => setBusy((b) => (b?.startsWith("Saved to ") ? null : b)), 3000);
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${title.replace(/[^\w\- ]+/g, "").trim() || "notes"}.pdf`;
+      a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setBusy(null);
     } catch (err) {
       console.error(err);
       window.alert("Couldn't make the PDF - please try again.");
-    } finally {
       setBusy(null);
     }
   }
@@ -2221,7 +2247,7 @@ export function NotesBoard({
           <IconButton title={uiDark ? "Light theme" : "Dark theme"} onClick={toggleUiDark}>
             {uiDark ? <Sun size={19} /> : <Moon size={19} />}
           </IconButton>
-          <IconButton title="Download as PDF" onClick={downloadPdf}>
+          <IconButton title="Download as PDF" onClick={() => setExportOpen(true)}>
             <Share size={19} />
           </IconButton>
           <div className="relative">
@@ -2339,6 +2365,16 @@ export function NotesBoard({
           )}
         </div>
       </div>
+      {exportOpen && (
+        <ExportDialog
+          pages={pages}
+          currentPage={safeIndex}
+          renderThumb={(p, w) => <Thumbnail page={p} version={thumbVersions[p.id] ?? 0} width={w} />}
+          defaultName={title.replace(/[^\w\- ]+/g, "").trim() || "notes"}
+          onExport={downloadPdf}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -2454,17 +2490,17 @@ const THUMB_W = 100;
 
 // Memoised: the sidebar only redraws a thumbnail when its page changes, not
 // whenever anything else in the notebook UI updates.
-const Thumbnail = memo(function Thumbnail({ page, version }: { page: NotePage; version: number }) {
+const Thumbnail = memo(function Thumbnail({ page, version, width: tw = THUMB_W }: { page: NotePage; version: number; width?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const h = Math.round((THUMB_W * page.height) / page.width);
+  const h = Math.round((tw * page.height) / page.width);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     let cancelled = false;
     const d = window.devicePixelRatio || 1;
-    const s = THUMB_W / page.width;
-    canvas.width = Math.round(THUMB_W * d);
+    const s = tw / page.width;
+    canvas.width = Math.round(tw * d);
     canvas.height = Math.round(h * d);
     const ctx = canvas.getContext("2d")!;
     const paint = (bg?: HTMLCanvasElement) => {
@@ -2487,7 +2523,7 @@ const Thumbnail = memo(function Thumbnail({ page, version }: { page: NotePage; v
     return () => {
       cancelled = true;
     };
-  }, [page, version, h]);
+  }, [page, version, h, tw]);
 
-  return <canvas ref={ref} style={{ width: THUMB_W, height: h }} className="mx-auto block" />;
+  return <canvas ref={ref} style={{ width: tw, height: h }} className="mx-auto block" />;
 });
