@@ -1,5 +1,7 @@
 # Scribiq
 
+**[Website](https://asil-eng.github.io/scribiq/)** · **[Try it now](https://scribiq-rho.vercel.app)**
+
 Handwritten notes in the browser: a pressure-sensitive pen, highlighter,
 eraser, lasso, shapes (with draw-and-hold snapping), laser pointer, PDF
 import, pasting pictures, light/dark paper, zoom and page swiping - with an
