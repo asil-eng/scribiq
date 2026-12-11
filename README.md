@@ -1,6 +1,15 @@
-# Scribiq
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/scribiq-logo-dark.png">
+    <img src="public/scribiq-logo.png" alt="Scribiq" width="220">
+  </picture>
+</p>
 
-**[Website](https://asil-eng.github.io/scribiq/)** · **[Try it now](https://scribiq-rho.vercel.app)**
+<p align="center">
+  <b><a href="https://asil-eng.github.io/scribiq/">Website</a></b> · <b><a href="https://scribiq-rho.vercel.app">Try it now</a></b>
+</p>
+
+# Scribiq
 
 Handwritten notes in the browser: a pressure-sensitive pen, highlighter,
 eraser, lasso, shapes (with draw-and-hold snapping), laser pointer, PDF
